@@ -99,7 +99,7 @@ void afficher(Process p[], int n, int completion[], int timeline[], int total_ti
     }
 
     printf(MAGENTA "└───────────╩═════════╩═══════╩══════╩═════════╩═════════╝\n\n" RESET);
-
+// cast: int /float 
     float moy_attente = (float)totalW / n;
     float moy_sejour = (float)totalT / n;
 
@@ -155,6 +155,7 @@ void fcfs(Process p[], int n) {
         while (time < temp[i].arrival) {
             timeline[time++] = -1;
         }
+        // execution du processus 
         for (int b = 0; b < temp[i].burst; b++) {
             timeline[time++] = temp[i].pid;
         }

@@ -24,11 +24,13 @@ static int sync_disk(const esinos_fs_t *fs) {
     FILE *f = fopen(FS_DISK_PATH, "wb"); if (!f) return -1;
     size_t w = fwrite(fs, sizeof(esinos_fs_t), 1, f); fclose(f); return w == 1 ? 0 : -1;
 }
+//// ALLOCATION DIRECTE 
 static int alloc_block(esinos_fs_t *fs) {
     for (int i = 1; i < fs->num_blocks; i++)
         if (!fs->block_used[i]) { fs->block_used[i] = 1; memset(fs->blocks[i], 0, FS_BLOCK_SIZE); return i; }
     return -1;
 }
+//////ALLOCATION CONTIGUE
 static int alloc_contiguous(esinos_fs_t *fs, int n) {
     for (int i = 1; i <= fs->num_blocks - n; i++) {
         int ok = 1;
@@ -77,6 +79,7 @@ static int owner_of_block(const esinos_fs_t *fs, int b, int *is_idx) {
     }
     return -1;
 }
+//////FORMATAGE DE DISQUE VIRTUEL
 int fs_format(esinos_fs_t *fs) {
     memset(fs, 0, sizeof(esinos_fs_t));
     fs->magic = FS_MAGIC; fs->num_blocks = FS_MAX_BLOCKS; fs->block_size = FS_BLOCK_SIZE; fs->num_inodes = FS_MAX_FILES;
@@ -94,6 +97,7 @@ int fs_init(esinos_fs_t *fs, const char *path) {
     if (f) fclose(f);
     return fs_format(fs);
 }
+////// creation de fichiers
 int fs_create_file(esinos_fs_t *fs, const char *name, const char *data) {
     if (!fs || !name || !name[0] || !data) return -1;
     fs_delete_file(fs, name);
@@ -111,6 +115,7 @@ int fs_create_file(esinos_fs_t *fs, const char *name, const char *data) {
     in->used = 1; in->size = len; in->mode = mode; snprintf(in->name, FS_NAME_LEN, "%s", name);
     if (mode == FS_ALLOC_CONTIGUOUS) {
         if ((in->start_block = alloc_contiguous(fs, nb)) < 0) { in->used = 0; return -1; }
+////ALLOCATION INDEXEE
     } else if (mode == FS_ALLOC_INDEXED) {
         if ((in->index_block = alloc_block(fs)) < 0) { in->used = 0; return -1; }
         int *idx = (int *)fs->blocks[in->index_block];
@@ -122,6 +127,7 @@ int fs_create_file(esinos_fs_t *fs, const char *name, const char *data) {
     fs_print_inode_table(fs);
     return slot;
 }
+///LECTURE DE FICHIERS
 int fs_read_file(const esinos_fs_t *fs, const char *name, char *out, int max_len) {
     if (!fs || !name || !out || max_len <= 0) return -1;
     for (int i = 0; i < fs->num_inodes; i++) {
@@ -140,6 +146,7 @@ int fs_read_file(const esinos_fs_t *fs, const char *name, char *out, int max_len
     }
     return -1;
 }
+/////// SUPPRIMER UN FICHIER 
 int fs_delete_file(esinos_fs_t *fs, const char *name) {
     if (!fs || !name) return -1;
     for (int i = 0; i < fs->num_inodes; i++)
@@ -148,6 +155,7 @@ int fs_delete_file(esinos_fs_t *fs, const char *name) {
         }
     return -1;
 }
+////////// TABLE DES INODES 
 void fs_print_inode_table(const esinos_fs_t *fs) {
     const char *pal[6] = {C_GRN, C_CYN, C_YEL, C_MAG, C_BLU, C_RED};
     int used_b = 0;

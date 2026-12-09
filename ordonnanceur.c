@@ -131,7 +131,7 @@ void afficher(Process p[], int n, int completion[], int timeline[], int total_ti
     printf(")/%d = " CYAN BOLD "%.2f" RESET "\n\n", n, moy_sejour);
 }
 
-// FCFS (tri stable par arrivee)
+
 void fcfs(Process p[], int n) {
     Process temp[MAX];
     int completion[MAX] = {0};
@@ -166,7 +166,7 @@ void fcfs(Process p[], int n) {
              "Ordre d'arrivee, non preemptif");
 }
 
-// SJF (non preemptif, selection du plus petit burst parmi les processus prets)
+
 void sjf(Process p[], int n) {
     int completion[MAX] = {0};
     int done[MAX] = {0};
@@ -205,7 +205,7 @@ void sjf(Process p[], int n) {
              "Plus court burst parmi les prets");
 }
 
-// Priority (non preemptif)
+
 void priority(Process p[], int n) {
     int completion[MAX] = {0};
     int done[MAX] = {0};
@@ -244,7 +244,7 @@ void priority(Process p[], int n) {
              "Priorite numerique la plus basse");
 }
 
-// Round Robin
+
 void rr(Process p[], int n, int quantum) {
     int remaining[MAX], completion[MAX] = {0};
     int timeline[1000];

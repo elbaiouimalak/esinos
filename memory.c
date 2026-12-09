@@ -74,18 +74,18 @@ static int simuler(AlgoType algo, const int addr[], int n, int page_sz, int num_
             }
             if (!pt_hit) {
                 faults++;
-/////////FIFO
+
                 int victim = -1;
                 for (int f = 0; f < num_frames; f++) if (frames[f] == -1) { victim = f; break; }
                 if (victim == -1) {
                     if (algo == ALGO_FIFO) {
                         victim = fifo_ptr;
                         fifo_ptr = (fifo_ptr + 1) % num_frames;
-////////////LRU
+
                     } else if (algo == ALGO_LRU) {
                         victim = 0;
                         for (int f = 1; f < num_frames; f++) if (age[f] < age[victim]) victim = f;
-//////////// OPTIMAL
+
                     } else {
                         int farthest = -1;
                         for (int f = 0; f < num_frames; f++) {
